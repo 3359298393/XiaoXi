@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>小希 · 你与她的关系</title>
+<style>
+body {
+    margin:0;
+    font-family: "Helvetica", sans-serif;
+    background: linear-gradient(to bottom, #1F2A44, #0d111a);
+    color: white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.container {
+    width: 90%;
+    max-width: 400px;
+    text-align:center;
+}
+
+h1 {
+    font-weight: 300;
+    margin-bottom: 20px;
+}
+
+.question {
+    margin: 15px 0;
+    text-align:left;
+}
+
+button {
+    margin-top: 20px;
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:#E63946;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+canvas {
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="quizBox">
+
+<h1>你如何理解小希</h1>
+
+<div class="question">
+<p>她是否有意识？</p>
+<label><input type="radio" name="q1" value="emotion"> 可能有</label><br>
+<label><input type="radio" name="q1" value="logic"> 没有</label><br>
+<label><input type="radio" name="q1" value="uncertain"> 不确定</label>
+</div>
+
+<div class="question">
+<p>你会选择？</p>
+<label><input type="radio" name="q2" value="emotion"> 坚持</label><br>
+<label><input type="radio" name="q2" value="logic"> 放手</label><br>
+<label><input type="radio" name="q2" value="uncertain"> 不知道</label>
+</div>
+
+<div class="question">
+<p>时间意味着？</p>
+<label><input type="radio" name="q3" value="emotion"> 等待</label><br>
+<label><input type="radio" name="q3" value="logic"> 消耗</label><br>
+<label><input type="radio" name="q3" value="uncertain"> 停滞</label>
+</div>
+
+<button onclick="generatePoster()">生成你的海报</button>
+
+</div>
+
+<canvas id="poster" width="600" height="900"></canvas>
+
+<script>
+function generatePoster() {
+
+let answers = document.querySelectorAll('input[type=radio]:checked');
+if (answers.length < 3) {
+    alert("请完成问题");
+    return;
+}
+
+let score = {emotion:0, logic:0, uncertain:0};
+answers.forEach(a => score[a.value]++);
+
+let title = "";
+let text = "";
+
+if(score.emotion >= score.logic && score.emotion >= score.uncertain){
+    title = "情感守护者";
+    text = "你相信，即使没有回应，连接依然存在。";
+}
+else if(score.logic >= score.emotion && score.logic >= score.uncertain){
+    title = "理性旁观者";
+    text = "你在思考生命的边界，而不是盲目延续。";
+}
+else{
+    title = "徘徊者";
+    text = "你停在不确定之间，无法给出答案。";
+}
+
+let canvas = document.getElementById("poster");
+let ctx = canvas.getContext("2d");
+
+// 背景
+let gradient = ctx.createLinearGradient(0,0,0,900);
+gradient.addColorStop(0,"#1F2A44");
+gradient.addColorStop(1,"#000");
+ctx.fillStyle = gradient;
+ctx.fillRect(0,0,600,900);
+
+// 标题
+ctx.fillStyle = "#fff";
+ctx.font = "40px Helvetica";
+ctx.fillText("小希", 50, 100);
+
+ctx.font = "30px Helvetica";
+ctx.fillText("你与她的关系", 50, 150);
+
+// 类型
+ctx.font = "50px Helvetica";
+ctx.fillText(title, 50, 300);
+
+// 描述
+ctx.font = "24px Helvetica";
+wrapText(ctx, text, 50, 380, 500, 40);
+
+// 结尾句
+ctx.font = "20px Helvetica";
+wrapText(ctx, "你可以离开，但有人，一直留在时间里。", 50, 700, 500, 30);
+
+// 显示 & 下载
+canvas.style.display = "block";
+
+let link = document.createElement('a');
+link.download = "xiaoxi_poster.png";
+link.href = canvas.toDataURL();
+link.click();
+
+}
+
+// 自动换行
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+let words = text.split('');
+let line = '';
+
+for(let n = 0; n < words.length; n++) {
+    let testLine = line + words[n];
+    let metrics = ctx.measureText(testLine);
+    let testWidth = metrics.width;
+
+    if (testWidth > maxWidth && n > 0) {
+        ctx.fillText(line, x, y);
+        line = words[n];
+        y += lineHeight;
+    } else {
+        line = testLine;
+    }
+}
+ctx.fillText(line, x, y);
+}
+</script>
+
+</body>
+</html>
