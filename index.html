@@ -2,174 +2,177 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
-<title>小希 · 你与她的关系</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小希</title>
+
 <style>
-body {
+body{
     margin:0;
-    font-family: "Helvetica", sans-serif;
-    background: linear-gradient(to bottom, #1F2A44, #0d111a);
-    color: white;
+    background:#000;
+    color:white;
+    font-family:sans-serif;
     display:flex;
     justify-content:center;
     align-items:center;
     height:100vh;
 }
 
-.container {
-    width: 90%;
-    max-width: 400px;
+.container{
+    width:90%;
+    max-width:420px;
     text-align:center;
 }
 
-h1 {
-    font-weight: 300;
-    margin-bottom: 20px;
-}
-
-.question {
-    margin: 15px 0;
-    text-align:left;
-}
-
-button {
-    margin-top: 20px;
+button{
     width:100%;
-    padding:12px;
-    border:none;
-    border-radius:8px;
-    background:#E63946;
-    color:white;
+    margin:10px 0;
+    padding:15px;
+    border:1px solid #0ff;
+    background:transparent;
+    color:#0ff;
     font-size:16px;
-    cursor:pointer;
 }
 
-canvas {
-    display:none;
+img{
+    width:100%;
 }
 </style>
 </head>
 
 <body>
 
-<div class="container" id="quizBox">
-
-<h1>你如何理解小希</h1>
-
-<div class="question">
-<p>她是否有意识？</p>
-<label><input type="radio" name="q1" value="emotion"> 可能有</label><br>
-<label><input type="radio" name="q1" value="logic"> 没有</label><br>
-<label><input type="radio" name="q1" value="uncertain"> 不确定</label>
-</div>
-
-<div class="question">
-<p>你会选择？</p>
-<label><input type="radio" name="q2" value="emotion"> 坚持</label><br>
-<label><input type="radio" name="q2" value="logic"> 放手</label><br>
-<label><input type="radio" name="q2" value="uncertain"> 不知道</label>
-</div>
-
-<div class="question">
-<p>时间意味着？</p>
-<label><input type="radio" name="q3" value="emotion"> 等待</label><br>
-<label><input type="radio" name="q3" value="logic"> 消耗</label><br>
-<label><input type="radio" name="q3" value="uncertain"> 停滞</label>
-</div>
-
-<button onclick="generatePoster()">生成你的海报</button>
-
-</div>
-
-<canvas id="poster" width="600" height="900"></canvas>
+<div class="container" id="app"></div>
 
 <script>
-function generatePoster() {
 
-let answers = document.querySelectorAll('input[type=radio]:checked');
-if (answers.length < 3) {
-    alert("请完成问题");
-    return;
+let step = 0;
+
+/* 记录三类倾向 */
+let emotion = 0;
+let logic = 0;
+let uncertain = 0;
+
+/* 问题 */
+const questions = [
+{
+q:"她是否仍然在这里？",
+a:[
+{text:"是的", type:"emotion"},
+{text:"不是", type:"logic"},
+{text:"我不知道", type:"uncertain"}
+]
+},
+{
+q:"如果是你，你会继续吗？",
+a:[
+{text:"会", type:"emotion"},
+{text:"不会", type:"logic"},
+{text:"不知道", type:"uncertain"}
+]
+},
+{
+q:"你觉得她能感受到你吗？",
+a:[
+{text:"可以", type:"emotion"},
+{text:"不可以", type:"logic"},
+{text:"不确定", type:"uncertain"}
+]
+},
+{
+q:"你更害怕什么？",
+a:[
+{text:"失去", type:"emotion"},
+{text:"无法结束", type:"logic"},
+{text:"时间", type:"uncertain"}
+]
+},
+{
+q:"你认为她的时间是？",
+a:[
+{text:"流动的", type:"emotion"},
+{text:"停滞的", type:"logic"},
+{text:"不存在", type:"uncertain"}
+]
 }
+];
 
-let score = {emotion:0, logic:0, uncertain:0};
-answers.forEach(a => score[a.value]++);
+function render(){
+let app = document.getElementById("app");
 
-let title = "";
-let text = "";
+if(step < questions.length){
+let q = questions[step];
 
-if(score.emotion >= score.logic && score.emotion >= score.uncertain){
-    title = "情感守护者";
-    text = "你相信，即使没有回应，连接依然存在。";
-}
-else if(score.logic >= score.emotion && score.logic >= score.uncertain){
-    title = "理性旁观者";
-    text = "你在思考生命的边界，而不是盲目延续。";
+app.innerHTML = `<h2>${q.q}</h2>` +
+q.a.map(opt=>`<button onclick="choose('${opt.type}')">${opt.text}</button>`).join('');
 }
 else{
-    title = "徘徊者";
-    text = "你停在不确定之间，无法给出答案。";
+showResult();
+}
 }
 
-let canvas = document.getElementById("poster");
-let ctx = canvas.getContext("2d");
+function choose(type){
 
-// 背景
-let gradient = ctx.createLinearGradient(0,0,0,900);
-gradient.addColorStop(0,"#1F2A44");
-gradient.addColorStop(1,"#000");
-ctx.fillStyle = gradient;
-ctx.fillRect(0,0,600,900);
+if(type==="emotion") emotion++;
+if(type==="logic") logic++;
+if(type==="uncertain") uncertain++;
 
-// 标题
-ctx.fillStyle = "#fff";
-ctx.font = "40px Helvetica";
-ctx.fillText("小希", 50, 100);
+step++;
+render();
+}
 
-ctx.font = "30px Helvetica";
-ctx.fillText("你与她的关系", 50, 150);
+/* ======================
+   判断人格（5种）
+====================== */
 
-// 类型
-ctx.font = "50px Helvetica";
-ctx.fillText(title, 50, 300);
+function getResult(){
 
-// 描述
-ctx.font = "24px Helvetica";
-wrapText(ctx, text, 50, 380, 500, 40);
-
-// 结尾句
-ctx.font = "20px Helvetica";
-wrapText(ctx, "你可以离开，但有人，一直留在时间里。", 50, 700, 500, 30);
-
-// 显示 & 下载
-canvas.style.display = "block";
-
-let link = document.createElement('a');
-link.download = "xiaoxi_poster.png";
-link.href = canvas.toDataURL();
-link.click();
+if(emotion>=3) return "stay";
+if(logic>=3) return "critical";
+if(uncertain>=3) return "wanderer";
+if(emotion>=2 && logic>=2) return "overlap";
+return "echo";
 
 }
 
-// 自动换行
-function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
-let words = text.split('');
-let line = '';
+/* ======================
+   显示结果
+====================== */
 
-for(let n = 0; n < words.length; n++) {
-    let testLine = line + words[n];
-    let metrics = ctx.measureText(testLine);
-    let testWidth = metrics.width;
+function showResult(){
 
-    if (testWidth > maxWidth && n > 0) {
-        ctx.fillText(line, x, y);
-        line = words[n];
-        y += lineHeight;
-    } else {
-        line = testLine;
-    }
+let result = getResult();
+
+/* 图片映射 */
+let map = {
+"stay":"stay.jpg",
+"critical":"critical.jpg",
+"wanderer":"wanderer.jpg",
+"overlap":"overlap.jpg",
+"echo":"echo.jpg"
+};
+
+document.getElementById("app").innerHTML = `
+<img src="${map[result]}">
+<button onclick="save('${map[result]}')">保存海报</button>
+<p style="opacity:0.6;margin-top:10px;">
+她没有回答，但你已经回答了
+</p>
+`;
 }
-ctx.fillText(line, x, y);
+
+/* ======================
+   保存图片
+====================== */
+
+function save(src){
+let a = document.createElement("a");
+a.href = src;
+a.download = "xiaoxi.jpg";
+a.click();
 }
+
+render();
+
 </script>
 
 </body>
